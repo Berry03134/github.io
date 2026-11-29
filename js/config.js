@@ -24,10 +24,10 @@ window.MD_CONFIG = {
 
   /* 스크롤 길이 (화면 몇 장 분량인지) */
   scroll: {
-    sceneA: 8,            // 인트로 → 시간 흐름 → 거리로 내려앉기
-    relayPerPerson: 4.4,  // 릴레이(2D): 한 사람(제품)당
-    relay3dPer: 7,        // 릴레이(3D): 한 사람(제품)당 — 휠 한 번에 너무 많이 넘어가지 않게 길게
-    relayFirst: 12,       // 릴레이 03 (실제 3D: 노점 → 커플 → 골목 테이블)
+    sceneA: 9,            // 인트로 → 시간 흐름 → 거리로 내려앉기
+    relayPerPerson: 5,  // 릴레이(2D): 한 사람(제품)당
+    relay3dPer: 8,        // 릴레이(3D): 한 사람(제품)당 — 휠 한 번에 너무 많이 넘어가지 않게 길게
+    relayFirst: 13,       // 릴레이 03 (실제 3D: 노점 → 커플 → 골목 테이블)
     relayIntro: 0.6,      // 릴레이 시작 전 제목 구간
     sceneD: 4.2           // 도시 전체로
   },
@@ -72,3 +72,16 @@ window.MD_CONFIG = {
   /* 모바일로 보는 화면 폭 기준 (px) */
   mobileWidth: 768
 };
+
+/* v9.2 최적화: 주소 끝에 ?lite 를 붙이면 가벼운 모드 (모델·사람 수를 줄임). 붙이지 않으면 지금과 똑같음 */
+try { if (/[?&]lite(=1)?(&|$)/.test(location.search)) window.MD_LITE = true; } catch (e) {}
+
+/* 모바일: 휴대폰·태블릿(손가락 터치 + 작은 화면)에서는 자동으로 가벼운 모드로 열림 → 메모리 부족으로 페이지가 꺼지지 않게.
+   휴대폰에서도 전체 버전을 보고 싶으면 주소 끝에 ?full */
+try {
+  if (!/[?&]full(=1)?(&|$)/.test(location.search)) {
+    var _ua = navigator.userAgent || "", _coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    var _small = Math.min(screen.width || 9999, screen.height || 9999) <= 900;
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(_ua) || (_coarse && _small) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(_ua))) window.MD_LITE = true;
+  }
+} catch (e) {}
