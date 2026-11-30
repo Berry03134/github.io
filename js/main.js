@@ -92,7 +92,7 @@
   TXT.products.forEach(function (p, i) {
     var a = doc.createElement("a");
     a.className = "card rv"; a.href = p.page; a.style.setProperty("--i", i);   // v9.2: 배경은 아이보리 하나로 (CSS)
-    var img = doc.createElement("img"); img.src = p.card; img.alt = p.name; img.loading = "lazy";
+    var img = doc.createElement("img"); img.src = p.gridImage || p.card; img.alt = p.name; img.loading = "lazy";
     var info = doc.createElement("div"); info.className = "card-info";
     var no = doc.createElement("div"); no.className = "card-no"; no.textContent = p.no;
     var nm = doc.createElement("div"); nm.className = "card-name";
@@ -471,7 +471,7 @@
     // v6: 3D 를 고르면 구간 사이에 2D 그림이 끼어들지 않게 — 한 구간이 끝나면 어둡게 잠깐 닫혔다가 다음 3D 장면이 열림
     var TR = 0.9, cur = i, uu = fr, dip = 0;
     if (mode3 && i < 3 && fr > TR) { var k = (fr - TR) / (1 - TR); if (k < .5) { dip = k * 2; uu = 1; } else { cur = i + 1; uu = 0; dip = (1 - k) * 2; } }
-    var ready3 = function (q) { return q === SF_SEG ? C3D.relayReady : (C3D.teamReady && C3D.teamReady()); };
+    var ready3 = function (q) { return q === SF_SEG ? C3D.relayReady : (C3D.teamReady && C3D.teamReady(q)); };
     var use3d = mode3 && ready3(cur);
     var e = i < 3 ? inOut(seg(fr, mode3 ? 0.88 : 0.6, 1)) : 0;
     var camX = (i + e) * R.seg;
@@ -715,14 +715,26 @@
   var POP = { el: $("sPop"), no: $("sPopNo"), name: $("sPopName"), line: $("sPopLine"), go: $("sPopGo") };
   if (POP.go) POP.go.addEventListener("click", function () { selGo(POP.j >= 0 ? POP.j : 0); });
   if (POP.el) { POP.el.addEventListener("pointerenter", function () { clearTimeout(hotTimer); }); POP.el.addEventListener("pointerleave", hotOut); }
+  function positionProductPopup(j) {
+    var item = selItems[j].getBoundingClientRect();
+    var stage = SEL.stage.getBoundingClientRect();
+    var anchor = item.left + item.width / 2 - stage.left;
+    var half = POP.el.offsetWidth / 2;
+    var center = Math.max(half + 12, Math.min(anchor, SEL.stage.clientWidth - half - 12));
+    POP.el.style.left = center + "px";
+    var tip = Math.max(18, Math.min(2 * half - 18, anchor - center + half));
+    POP.el.style.setProperty("--tip-x", tip + "px");
+  }
+  window.addEventListener("resize", function () {
+    if (POP.el && SEL.hot >= 0) positionProductPopup(SEL.hot);
+  });
   function selHot(j) {
     SEL.hot = j;
     selMarkers.forEach(function (m, k) { m.classList.toggle("is-hot", k === j); });
     selItems.forEach(function (m, k) { m.classList.toggle("is-hot", k === j); });
     if (POP.el && j >= 0) {
       POP.j = j; var p = TXT.products[j]; POP.no.textContent = p.no + " · " + WHERE[j]; POP.name.textContent = p.name; POP.line.textContent = p.line;
-      var ir = selItems[j].getBoundingClientRect(), sr = SEL.stage.getBoundingClientRect();
-      POP.el.style.left = (ir.left - sr.left + ir.width / 2) + "px";
+      positionProductPopup(j);
     }
     if (POP.el) POP.el.classList.toggle("is-on", j >= 0 && SEL.mode === "overview");
     if (dioOK) DIO.setHot(SEL.mode === "overview" ? j : -1);
